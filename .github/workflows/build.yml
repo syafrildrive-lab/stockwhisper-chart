@@ -1,0 +1,53 @@
+name: ci
+on: [push, pull_request, workflow_dispatch]
+permissions: { contents: read }
+defaults: { run: { shell: bash } }
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci 2>&1 | tee install.log
+      - { uses: actions/upload-artifact@v4, if: always(), with: { name: install-log, path: install.log } }
+  build:
+    needs: install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run build 2>&1 | tee build.log
+      - { uses: actions/upload-artifact@v4, if: always(), with: { name: build-log, path: build.log } }
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npx playwright install --with-deps chromium && npm run build
+      - name: browser smoke test
+        run: |
+          npx vite preview --port 4173 --strictPort & sleep 5
+          node e2e/smoke.mjs 2>&1 | tee smoke.log
+      - name: drawing storage test
+        run: |
+          npx vite --port 4174 --strictPort & sleep 5
+          node e2e/storage.mjs 2>&1 | tee storage.log
+      - { uses: actions/upload-artifact@v4, if: always(), with: { name: smoke-hasil, path: "*.log\ne2e/out" } }
+  compat:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: drawing compatibility test
+        run: |
+          npx vite --port 4174 --strictPort & sleep 5
+          node e2e/compat.mjs 2>&1 | tee compat.log
+      - { uses: actions/upload-artifact@v4, if: always(), with: { name: compat-hasil, path: "compat.log\ne2e/out" } }

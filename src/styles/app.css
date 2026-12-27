@@ -1,0 +1,31 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#131722;color:#D1D4DC;font:14px Inter,system-ui,sans-serif;overflow:hidden}
+.app{display:grid;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);grid-template:"top top" auto "main side" minmax(0,1fr)/minmax(0,1fr) auto}
+header{grid-area:top;display:flex;gap:6px;align-items:center;padding:6px;background:#1E222D;border-bottom:1px solid #2A2E39}
+nav{display:flex;gap:4px;margin-left:auto}
+button,.btn,select,input{min-height:40px;min-width:40px;background:transparent;color:inherit;border:1px solid #2A2E39;border-radius:6px;padding:0 8px;font:inherit;cursor:pointer}
+.btn{display:grid;place-items:center}
+select{background:#1E222D}
+input{width:84px;text-transform:uppercase;cursor:text}
+:focus-visible{outline:2px solid #2962FF}
+button:disabled{opacity:.4}
+main{grid-area:main;display:flex;flex-direction:column;min-height:0}
+.chart{flex:1;position:relative;min-height:0}
+.canvas{position:absolute;inset:0;touch-action:none}
+.legend{position:absolute;top:6px;left:8px;right:70px;display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:#787B86;pointer-events:none;z-index:3}
+.up{color:#26A69A}.down{color:#EF5350}
+footer{font-size:11px;color:#787B86;padding:3px 8px;border-top:1px solid #2A2E39}
+.side{grid-area:side;width:280px;overflow:auto;background:#161B26;border-left:1px solid #2A2E39;padding:10px}
+.side h2{font-size:14px;margin-bottom:8px}
+ul{list-style:none}li{display:flex;gap:4px;margin-top:6px}
+.row{flex:1;display:flex;justify-content:space-between;align-items:center}
+header>*,main,.side{min-width:0;min-height:0}
+@media(max-width:899px){.side{grid-area:main;justify-self:end;z-index:10}}
+@media(max-width:599px){
+ .logo{display:none}
+ header form{flex:1 1 0}header input{width:100%}
+ header select{flex:0 1 auto;padding:0 4px}
+ .app{padding-bottom:calc(53px + env(safe-area-inset-bottom))}
+ nav{position:fixed;left:0;right:0;bottom:0;justify-content:space-around;background:#1E222D;padding:6px env(safe-area-inset-right) calc(6px + env(safe-area-inset-bottom)) env(safe-area-inset-left);border-top:1px solid #2A2E39;z-index:5}
+ .side{justify-self:stretch;align-self:end;width:auto;height:65%;border-top:1px solid #2A2E39}
+}

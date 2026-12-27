@@ -1,0 +1,21 @@
+const { chromium } = await import(process.env.PW || 'playwright')
+const b = await chromium.launch(), p = await b.newPage()
+const open = async () => { await p.goto((process.env.BASE_URL || 'http://localhost:4174') + '/e2e/storage.html'); await p.waitForFunction(() => window.s) }
+const ids = (w, sym, tf) => p.evaluate(async a => JSON.parse(await s.loadDrawings(...a)).map(d => d.id).join(), [w, sym, tf])
+const save = (w, sym, tf, list) => p.evaluate(a => s.saveDrawings(...a), [w, sym, tf, JSON.stringify(list.map(id => ({ id })))])
+let failed = 0
+const check = (name, got, want) => { if (got !== want) failed++; console.log(got === want ? 'PASS' : 'FAIL', name, JSON.stringify(got)) }
+await open()
+await save('w1', 'BBCA', '1D', ['b', 'a']); await save('w1', 'BBRI', '1D', ['x']); await save('w2', 'BBCA', '1D', ['y']); await save('w1', 'BBCA', '1W', ['z'])
+await open()
+check('save + reload + urutan', await ids('w1', 'BBCA', '1D'), 'b,a')
+check('symbol terpisah', await ids('w1', 'BBRI', '1D'), 'x')
+check('workspace terpisah', await ids('w2', 'BBCA', '1D'), 'y')
+check('timeframe terpisah', await ids('w1', 'BBCA', '1W'), 'z')
+await p.evaluate(() => s.deleteDrawing('w1', 'BBCA', '1D', 'b')); await open()
+check('delete satu', await ids('w1', 'BBCA', '1D'), 'a')
+await save('w1', 'BBCA', '1D', []); await open()
+check('delete semua', await ids('w1', 'BBCA', '1D'), '')
+check('BBRI tetap ada', await ids('w1', 'BBRI', '1D'), 'x')
+await b.close()
+process.exit(failed ? 1 : 0)

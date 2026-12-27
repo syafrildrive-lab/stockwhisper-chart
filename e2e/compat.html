@@ -1,0 +1,11 @@
+<!doctype html><body style="margin:0"><div id="c" style="width:600px;height:400px"></div><b>TEST DATA</b>
+<script type="module">
+import { createChart, CandlestickSeries } from 'lightweight-charts'
+import { DrawingManager } from 'lightweight-charts-drawing'
+import { createDrawingAdapter } from '../src/drawing/DrawingAdapter.js'
+const chart = createChart(document.getElementById('c'), { autoSize: true })
+const series = chart.addSeries(CandlestickSeries)
+series.setData(Array.from({ length: 60 }, (_, i) => ({ time: 1750000000 + i * 86400, open: 100, high: 120, low: 90, close: 110 })))
+window.changes = 0
+window.a = createDrawingAdapter(DrawingManager, chart, series, { onChange: () => window.changes++ })
+</script>
