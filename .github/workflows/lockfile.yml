@@ -1,6 +1,6 @@
 name: buat-lockfile
 on: workflow_dispatch
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
   lockfile:
     runs-on: ubuntu-latest
@@ -9,4 +9,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install --package-lock-only
-      - { uses: actions/upload-artifact@v4, with: { name: package-lock, path: package-lock.json } }
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "tambah package-lock.json" || echo "tidak ada perubahan"
+          git push
