@@ -1,0 +1,30 @@
+:root{color-scheme:dark;--bg:#070a12;--surface:#0e1320;--line:#232b3f;--grid:#121828;--text:#e9e6dd;--muted:#8d95a9;--gold:#d2b06a;--up:#26A69A;--down:#EF5350}
+:root[data-theme=light]{color-scheme:light;--bg:#f5f7fb;--surface:#ffffff;--line:#d9dee9;--grid:#e8ebf2;--text:#141a2b;--muted:#596176;--gold:#806019}
+.shell{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.stage{flex:1;position:relative;min-height:0}
+.view{height:100%}
+.view.covered{visibility:hidden}
+.app{height:100%;padding:0}
+.logo{color:var(--gold)}
+select,option,input{background:var(--surface);color:var(--text)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line)}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;border:0;border-radius:0;border-top:2px solid transparent;padding:6px 0;font-size:11px;color:var(--muted);transition:color .15s,transform .15s}
+.tabs button[aria-selected=true]{color:var(--gold);border-top-color:var(--gold)}
+.tabs button:active{transform:scale(.95)}
+.page{position:absolute;inset:0;overflow:auto;padding:16px;animation:in .18s ease-out}
+.page>*{max-width:640px;margin-inline:auto}
+.page h1{font-size:22px;margin-bottom:14px;color:var(--gold)}
+.page li{justify-content:space-between;align-items:center;gap:12px;margin:0 auto 8px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.page small{color:var(--muted);white-space:nowrap}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:4px 14px;margin-bottom:14px}
+legend{color:var(--muted);padding:0 4px}
+fieldset label{display:flex;align-items:center;gap:10px;min-height:44px}
+fieldset input{width:18px;min-width:18px;min-height:18px;accent-color:var(--gold)}
+.app.watch .side{grid-area:1/1/-1/-1;justify-self:stretch;align-self:stretch;width:auto;height:auto;z-index:20;border:0;background:var(--bg);padding:16px}
+@media(max-width:599px){
+ header{flex-wrap:wrap}
+ header form{flex:1 1 90px}
+ nav{position:static;padding:0;border:0;background:none}
+}
+@media(prefers-reduced-motion:reduce){.page{animation:none}.tabs button{transition:none}}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}

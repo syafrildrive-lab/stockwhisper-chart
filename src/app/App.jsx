@@ -9,7 +9,7 @@ const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d }
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
 const url = new URLSearchParams(location.search)
 
-export default function App() {
+export default function App({ theme, tab, onChart }) {
   const [symbol, setSymbol] = useState((url.get('symbol') || read('symbol', 'BBCA')).toUpperCase())
   const [tf, setTf] = useState(TF[url.get('tf')] ? url.get('tf') : read('tf', '1D'))
   const [type, setType] = useState(read('type', 'Candle'))
@@ -30,13 +30,24 @@ export default function App() {
       .catch(e => id === seq.current && setData({ bars: [], status: e.message }))
   }, [symbol, tf, reload])
 
+  // warna chart mengikuti tema; data dan logika chart tidak disentuh
+  useEffect(() => {
+    const v = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim()
+    const line = { borderColor: v('--line') }
+    api.current?.applyOptions({
+      layout: { background: { color: v('--bg') }, textColor: v('--text') },
+      grid: { vertLines: { color: v('--grid') }, horzLines: { color: v('--grid') } },
+      timeScale: line, rightPriceScale: line,
+    })
+  }, [theme])
+
   const shot = () => {
     const src = api.current.takeScreenshot()
     const c = document.createElement('canvas')
     c.width = src.width; c.height = src.height
     const g = c.getContext('2d'), k = Math.max(1, devicePixelRatio)
     g.drawImage(src, 0, 0)
-    g.fillStyle = '#D1D4DC'; g.font = `${13 * k}px system-ui`
+    g.fillStyle = getComputedStyle(document.body).color; g.font = `${13 * k}px system-ui`
     g.fillText(`${data.csv || `${symbol} · ${tf}`} · ${type}`, 8 * k, 18 * k)
     c.toBlob(b => {
       if (!b) return
@@ -65,7 +76,7 @@ export default function App() {
   }
 
   return (
-    <div className={'app' + (open ? ' open' : '')}>
+    <div className={'app' + (open ? ' open' : '') + (tab === 'watchlist' ? ' watch' : '')}>
       <header>
         <strong className="logo">SW</strong>
         <form onSubmit={e => { e.preventDefault(); const s = input.trim().toUpperCase(); if (s) { setSymbol(s); setReload(r => r + 1) }; document.activeElement.blur() }}>
@@ -85,7 +96,7 @@ export default function App() {
         <ChartContainer bars={data.bars} type={type} apiRef={api} />
         <footer>{data.csv ? 'Data file' : `${symbol} · ${tf}`} · {data.status}</footer>
       </main>
-      {open && <Watchlist list={list} setList={setList} symbol={symbol} onPick={s => { setSymbol(s); if (innerWidth < 900) setOpen(false) }} />}
+      {(open || tab === 'watchlist') && <Watchlist list={list} setList={setList} symbol={symbol} onPick={s => { setSymbol(s); if (innerWidth < 900) setOpen(false); onChart() }} />}
     </div>
   )
 }
