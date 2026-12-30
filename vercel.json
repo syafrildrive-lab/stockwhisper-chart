@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/tes-idx.js": {
+      "regions": ["sin1"]
+    }
+  }
+}
