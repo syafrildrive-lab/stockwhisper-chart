@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tes Fetch IDX</title>
+  <style>
+    body { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin: 24px; background: #111; color: #eee; }
+    button { font: inherit; padding: 8px 16px; cursor: pointer; }
+    pre { background: #1b1b1b; border: 1px solid #333; padding: 12px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <h1>Tes Fetch IDX dari Vercel</h1>
+  <button id="tes">Tes IDX</button>
+  <pre id="hasil">Belum dites.</pre>
+  <script>
+    document.getElementById('tes').addEventListener('click', async () => {
+      const hasil = document.getElementById('hasil')
+      hasil.textContent = 'Memuat...'
+      try {
+        const r = await fetch('/api/tes-idx')
+        const j = await r.json()
+        hasil.textContent = JSON.stringify(j, null, 2)
+      } catch (e) {
+        hasil.textContent = String(e)
+      }
+    })
+  </script>
+</body>
+</html>
